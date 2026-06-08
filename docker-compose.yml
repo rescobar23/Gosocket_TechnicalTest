@@ -1,0 +1,47 @@
+services:
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - node-service
+
+  node-service:
+    build:
+      context: ./node-service
+    container_name: node-service
+    ports:
+      - "4000:4000"
+
+    environment:
+      BACKEND_URL: http://backend-service:8080/api/solicitudes
+
+    volumes:
+      - node-data:/app/src/data
+
+    depends_on:
+      - backend-service
+
+  backend-service:
+    build:
+      context: ./backend-service/Synchronizer.API/Synchronizer.API
+
+    container_name: backend-service
+
+    ports:
+      - "5000:8080"
+
+    volumes:
+      - sqlite-data:/app/data
+
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+
+volumes:
+
+  node-data:
+
+  sqlite-data:
